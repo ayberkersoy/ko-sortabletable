@@ -1,52 +1,26 @@
 {
-  "name": "ko-sortabletable",
-  "version": "1.2.0",
-  "repository": {
-    "type": "git",
-    "url": "git://github.com/low-res/ko-sortabletable.git"
+  "name": "@low-res/sortabletable",
+  "version": "2.0.0",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
   },
-  "license": "MIT",
-  "format": "amd",
-  "jspm": {
-    "main": "index",
-    "directories": {
-      "lib": "src",
-      "test": "tests"
-    },
-    "dependencies": {
-      "cure53/DOMPurify": "github:cure53/DOMPurify@^1.0.2",
-      "knockout": "github:knockout/knockout@^3.4.2",
-      "lodash": "npm:lodash@^4.17.4",
-      "low-res/formater": "github:low-res/formater@master",
-      "low-res/ko-fielddefinitions": "github:low-res/ko-fielddefinitions@master",
-      "low-res/ko-punches-additions": "github:low-res/ko-punches-additions@^2.0.3",
-      "low-res/ko-systemjsloader": "github:low-res/ko-systemjsloader@master",
-      "low-res/translator": "github:low-res/translator@master",
-      "postal": "npm:postal@^2.0.5",
-      "systemjs/plugin-css": "github:systemjs/plugin-css@^0.1.35",
-      "systemjs/plugin-text": "github:systemjs/plugin-text@^0.0.11"
-    },
-    "devDependencies": {
-      "babel": "npm:babel-core@^5.8.24",
-      "babel-runtime": "npm:babel-runtime@^5.8.24",
-      "core-js": "npm:core-js@^1.1.4",
-      "jasmine-core": "npm:jasmine-core@^2.7.0",
-      "karma": "npm:karma@^1.7.0",
-      "karma-chrome-launcher": "npm:karma-chrome-launcher@^2.2.0",
-      "karma-coverage": "npm:karma-coverage@^1.1.1",
-      "karma-jasmine": "npm:karma-jasmine@^1.1.0",
-      "karma-systemjs": "npm:karma-systemjs@^0.16.0"
-    }
+  "dependencies": {
+    "formater": "github:low-res/formater#es6rework",
+    "ko-fielddefinitions": "github:low-res/ko-fielddefinitions#es6Rewrite",
+    "translator": "github:low-res/translator#es6rework"
   },
   "devDependencies": {
-    "gulp": "^3.9.1",
-    "jasmine-core": "^2.7.0",
-    "jspm": "^0.16.53",
-    "karma": "^1.7.0",
-    "karma-chrome-launcher": "^2.2.0",
-    "karma-coverage": "^1.1.1",
-    "karma-jasmine": "^1.1.0",
-    "karma-systemjs": "^0.16.0",
-    "serve": "^10.1.1"
+    "@sveltejs/vite-plugin-svelte": "^5.0.0",
+    "jsdom": "^28.1.0",
+    "svelte": "^5.0.0",
+    "vite": "^6.0.0",
+    "vitest": "^3.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest"
   }
 }
