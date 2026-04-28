@@ -20,11 +20,11 @@ export class SortableTable {
       headerOptions: params.headerOptions || [],
       rowsPerPageSelection: params.rowsPerPageSelection || [25, 50, 100, 250],
       allowRowSelectOnCompleteRow:
-        params.allowRowSelectOnCompleteRow !== false,
+          params.allowRowSelectOnCompleteRow !== false,
       forceRowClick: params.forceRowClick || false,
       columnDelimiter: params.columnDelimiter || ';',
       columnWrapper:
-        params.columnWrapper !== undefined ? params.columnWrapper : '"',
+          params.columnWrapper !== undefined ? params.columnWrapper : '"',
       rowDelimiter: params.rowDelimiter || '\n',
       sortByHandler: params.sortByHandler || null,
       searchHandler: params.searchHandler || null,
@@ -39,26 +39,22 @@ export class SortableTable {
       rowsPerPage: params.rowsPerPage || 0,
       selectedRows: [],
       selectedMultirowAction:
-        this.#config.multiRowActions.length === 1
-          ? this.#config.multiRowActions[0]
-          : null,
+          this.#config.multiRowActions.length === 1
+              ? this.#config.multiRowActions[0]
+              : null,
     };
 
     this.#listeners = [];
     this.#trClassCalculators = params.trClassCalculators
-      ? [...params.trClassCalculators]
-      : [];
+        ? [...params.trClassCalculators]
+        : [];
     this.#tdClassCalculators = params.tdClassCalculators
-      ? [...params.tdClassCalculators]
-      : [];
+        ? [...params.tdClassCalculators]
+        : [];
 
     this.#gatherCssCalculatorsFromFields();
     this.#recoverSettings();
   }
-
-  // ---------------------------------------------------------------------------
-  // Subscription
-  // ---------------------------------------------------------------------------
 
   subscribe(fn) {
     this.#listeners.push(fn);
@@ -71,19 +67,11 @@ export class SortableTable {
     for (const fn of this.#listeners) fn();
   }
 
-  // ---------------------------------------------------------------------------
-  // Public API — data
-  // ---------------------------------------------------------------------------
-
   setData(arr) {
     this.#state.data = arr;
     this.#state.currentPage = 0;
     this.#notify();
   }
-
-  // ---------------------------------------------------------------------------
-  // Public API — sorting
-  // ---------------------------------------------------------------------------
 
   sortBy(field, shiftKey = false) {
     if (!this.#config.sortable) return;
@@ -91,14 +79,16 @@ export class SortableTable {
     let sortByFields = [...this.#state.sortByFields];
     const found = sortByFields.find((f) => f.field === field);
 
-    if (shiftKey) {
-      if (!found) sortByFields.unshift({ field, direction: 'asc' });
+    if (!found) {
+      const nextSort = { field, direction: 'desc' };
+      sortByFields = shiftKey ? [nextSort, ...sortByFields] : [nextSort];
+    } else if (found.direction === 'desc') {
+      found.direction = 'asc';
+      sortByFields = shiftKey ? sortByFields : [found];
     } else {
-      sortByFields = found ? [found] : [{ field, direction: 'asc' }];
-    }
-
-    if (found) {
-      found.direction = found.direction === 'asc' ? 'desc' : 'asc';
+      sortByFields = shiftKey
+          ? sortByFields.filter((entry) => entry.field !== field)
+          : [];
     }
 
     this.#state.sortByFields = sortByFields;
@@ -110,17 +100,13 @@ export class SortableTable {
     this.#notify();
   }
 
-  // ---------------------------------------------------------------------------
-  // Public API — search
-  // ---------------------------------------------------------------------------
-
   setSearchTerm(term) {
     this.#state.searchTerm = term;
     this.#state.currentPage = 0;
 
     if (
-      (term.length === 0 || term.length > 2) &&
-      this.#config.searchHandler
+        (term.length === 0 || term.length > 2) &&
+        this.#config.searchHandler
     ) {
       this.#config.searchHandler(term);
     }
@@ -131,10 +117,6 @@ export class SortableTable {
   clearSearch() {
     this.setSearchTerm('');
   }
-
-  // ---------------------------------------------------------------------------
-  // Public API — pagination
-  // ---------------------------------------------------------------------------
 
   setPage(idx) {
     const totalPages = this.#computeTotalPages(this.#computeFilteredAndSorted());
@@ -156,10 +138,6 @@ export class SortableTable {
     this.#state.rowsPerPage = n;
     this.setPage(this.#state.currentPage);
   }
-
-  // ---------------------------------------------------------------------------
-  // Public API — row selection
-  // ---------------------------------------------------------------------------
 
   toggleRowSelection(row) {
     const sr = [...this.#state.selectedRows];
@@ -185,7 +163,7 @@ export class SortableTable {
 
   handleRowClick(row, event) {
     const { rowOptions, forceRowClick, multiRowActions, allowRowSelectOnCompleteRow } =
-      this.#config;
+        this.#config;
     const hasMultirow = multiRowActions.length > 0;
 
     if (rowOptions.length > 0 && forceRowClick) {
@@ -199,10 +177,6 @@ export class SortableTable {
     return this.#state.selectedRows.includes(row);
   }
 
-  // ---------------------------------------------------------------------------
-  // Public API — bulk actions
-  // ---------------------------------------------------------------------------
-
   setMultirowAction(action) {
     this.#state.selectedMultirowAction = action;
     this.#notify();
@@ -211,9 +185,9 @@ export class SortableTable {
   async executeMultirowAction() {
     const { selectedRows, selectedMultirowAction } = this.#state;
     if (
-      selectedRows.length === 0 ||
-      !selectedMultirowAction ||
-      !selectedMultirowAction.callback
+        selectedRows.length === 0 ||
+        !selectedMultirowAction ||
+        !selectedMultirowAction.callback
     ) {
       return;
     }
@@ -226,10 +200,6 @@ export class SortableTable {
       console.error('executeMultirowAction failed:', e);
     }
   }
-
-  // ---------------------------------------------------------------------------
-  // Public API — CSS helpers
-  // ---------------------------------------------------------------------------
 
   getColumnHeaderClass(field) {
     if (!this.#config.sortable) return '';
@@ -267,10 +237,6 @@ export class SortableTable {
     return c.trim();
   }
 
-  // ---------------------------------------------------------------------------
-  // Public API — CSV export
-  // ---------------------------------------------------------------------------
-
   exportAsCsv(filename = 'data.csv') {
     const csvString = this.#generateCSVString();
     const blob = new Blob([csvString], { type: 'text/csv' });
@@ -282,10 +248,6 @@ export class SortableTable {
     document.body.removeChild(link);
     URL.revokeObjectURL(link.href);
   }
-
-  // ---------------------------------------------------------------------------
-  // Public API — snapshot
-  // ---------------------------------------------------------------------------
 
   getSnapshot() {
     const filteredData = this.#computeFilteredAndSorted();
@@ -304,18 +266,15 @@ export class SortableTable {
     } = this.#state;
 
     return {
-      // config flags
       headline, sortable, searchable, exportable, pagination,
       rowOptions, multiRowActions, headerOptions, rowsPerPageSelection,
       allowRowSelectOnCompleteRow, forceRowClick,
-      // state
       searchTerm,
       sortByFields: [...sortByFields],
       currentPage,
       rowsPerPage,
       selectedRows: [...selectedRows],
       selectedMultirowAction,
-      // computed
       fields,
       data,
       visibleData,
@@ -325,18 +284,10 @@ export class SortableTable {
     };
   }
 
-  // ---------------------------------------------------------------------------
-  // Public API — lifecycle
-  // ---------------------------------------------------------------------------
-
   dispose() {
     this.#persistSettings();
     this.#listeners = [];
   }
-
-  // ---------------------------------------------------------------------------
-  // Private — filtering & sorting
-  // ---------------------------------------------------------------------------
 
   #computeFilteredAndSorted() {
     let rows = [...this.#state.data];
@@ -361,12 +312,12 @@ export class SortableTable {
     return rows.filter((row) => {
       return fields.some((field) => {
         const formatted = (field.getFormatedFieldValue
-          ? field.getFormatedFieldValue(row)
-          : '') ?? '';
+            ? field.getFormatedFieldValue(row)
+            : '') ?? '';
         const raw = (field.getFieldValue ? field.getFieldValue(row) : '') ?? '';
         return (
-          formatted.toString().toLocaleLowerCase().includes(term) ||
-          raw.toString().toLocaleLowerCase().includes(term)
+            formatted.toString().toLocaleLowerCase().includes(term) ||
+            raw.toString().toLocaleLowerCase().includes(term)
         );
       });
     });
@@ -392,7 +343,7 @@ export class SortableTable {
   }
 
   #computeVisibleData(filtered) {
-    const { pagination, rowsPerPage: rpp } = this.#config;
+    const { rowsPerPage: rpp } = this.#config;
     const rppState = this.#state.rowsPerPage;
     const effectiveRpp = rppState || rpp;
 
@@ -410,10 +361,6 @@ export class SortableTable {
     return Math.ceil(filtered.length / rpp);
   }
 
-  // ---------------------------------------------------------------------------
-  // Private — CSS calculators from fields
-  // ---------------------------------------------------------------------------
-
   #gatherCssCalculatorsFromFields() {
     for (const field of this.#state.fields) {
       if (field.trClassCalculator)
@@ -423,10 +370,6 @@ export class SortableTable {
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Private — CSV generation
-  // ---------------------------------------------------------------------------
-
   #generateCSVString() {
     const { columnDelimiter, columnWrapper, rowDelimiter } = this.#config;
     const fields = this.#state.fields;
@@ -435,24 +378,24 @@ export class SortableTable {
     const wrap = (val) => `${columnWrapper}${val}${columnWrapper}`;
 
     const header = fields
-      .map((f) => wrap(this.#stripHtml(f.label ?? '')))
-      .join(columnDelimiter);
+        .map((f) => wrap(this.#stripHtml(f.label ?? '')))
+        .join(columnDelimiter);
 
     const rows = filtered
-      .map((row) =>
-        fields
-          .map((f) =>
-            wrap(
-              f.getFieldValueForExport
-                ? f.getFieldValueForExport(row)
-                : f.getFieldValue
-                ? f.getFieldValue(row)
-                : ''
-            )
-          )
-          .join(columnDelimiter)
-      )
-      .join(rowDelimiter);
+        .map((row) =>
+            fields
+                .map((f) =>
+                    wrap(
+                        f.getFieldValueForExport
+                            ? f.getFieldValueForExport(row)
+                            : f.getFieldValue
+                                ? f.getFieldValue(row)
+                                : ''
+                    )
+                )
+                .join(columnDelimiter)
+        )
+        .join(rowDelimiter);
 
     return header + rowDelimiter + rows;
   }
@@ -462,10 +405,6 @@ export class SortableTable {
     div.innerHTML = html;
     return div.textContent || div.innerText || '';
   }
-
-  // ---------------------------------------------------------------------------
-  // Private — settings persistence (localStorage)
-  // ---------------------------------------------------------------------------
 
   #getSettingsId() {
     return this.#config.id ? `sortabletable-${this.#config.id}` : null;
@@ -486,7 +425,6 @@ export class SortableTable {
     try {
       localStorage.setItem(id, serialized);
     } catch (e) {
-      // ignore storage errors
     }
   }
 
@@ -511,17 +449,17 @@ export class SortableTable {
       const totalPages = rpp > 0 ? Math.ceil(filteredLen / rpp) : 0;
       const idx = stored.currentPageIdx;
       this.#state.currentPage =
-        idx >= 0 && idx < totalPages ? idx : 0;
+          idx >= 0 && idx < totalPages ? idx : 0;
     }
     if (stored.sortByFields && Array.isArray(stored.sortByFields)) {
       const recovered = stored.sortByFields
-        .map((sf) => {
-          const field = this.#state.fields.find(
-            (f) => f.name === sf.field?.name
-          );
-          return field ? { field, direction: sf.direction } : null;
-        })
-        .filter(Boolean);
+          .map((sf) => {
+            const field = this.#state.fields.find(
+                (f) => f.name === sf.field?.name
+            );
+            return field ? { field, direction: sf.direction } : null;
+          })
+          .filter(Boolean);
       this.#state.sortByFields = recovered;
     }
   }
